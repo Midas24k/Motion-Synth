@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { usePresets, useCreatePreset, useDeletePreset } from "@/hooks/use-presets";
+import { usePresets, useCreatePreset, useDeletePreset, validatePresetSettings } from "@/hooks/use-presets";
 import { useAudio } from "@/hooks/use-audio";
 import { 
   Dialog, 
@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, Save, Trash2, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import type { SynthState } from "@/hooks/use-audio";
 
 export function PresetManager() {
   const { data: presets, isLoading } = usePresets();
@@ -45,15 +44,21 @@ export function PresetManager() {
   };
 
   const handleLoad = (presetSettings: any) => {
-    // Type assertion for safety
-    const newState = presetSettings as SynthState;
+    // Validate preset settings before applying
+    const validation = validatePresetSettings(presetSettings);
     
-    // Validate shape roughly before applying (optional but good)
-    if (newState.envelope && newState.filter) {
-      updateState(newState);
-      toast({ title: "Loaded", description: "Preset loaded." });
-      setOpen(false);
+    if (!validation.success) {
+      toast({ 
+        variant: "destructive", 
+        title: "Invalid Preset", 
+        description: validation.error 
+      });
+      return;
     }
+    
+    updateState(validation.data);
+    toast({ title: "Loaded", description: "Preset loaded successfully." });
+    setOpen(false);
   };
 
   return (
