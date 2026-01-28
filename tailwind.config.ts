@@ -86,6 +86,8 @@ export default {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
+        display: ["'Space Grotesk'", "sans-serif"],
+        displayMono: ["'Space Mono'", "monospace"],
       },
       keyframes: {
         "accordion-down": {
